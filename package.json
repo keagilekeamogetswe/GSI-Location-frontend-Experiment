@@ -9,9 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@vis.gl/react-google-maps": "^1.10.2",
+    "browser-image-compression": "^2.0.2",
+    "dexie": "^4.4.7",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-easy-crop": "^6.2.5"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
