@@ -1,13 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
-import { Bricolage_Grotesque } from "next/font/google";
-
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-});
 
 const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 const AVATAR_PX = 256;
@@ -98,10 +92,10 @@ export default function ProfilePhotoProcessor({
   return (
     <>
       <div className="text-center">
-        <div className="relative mx-auto h-[clamp(6rem,14dvh,8.5rem)] w-[clamp(6rem,14dvh,8.5rem)]">
+        <div className="relative mx-auto size-24">
           <span
             aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-[conic-gradient(from_200deg,#12304a,#2f8f9d,#f2c230,#12304a)]"
+            className="absolute inset-0 rounded-full border border-[#dbe2e9] bg-[#eaf0f6]"
           />
           <label
             onDragOver={(event) => event.preventDefault()}
@@ -145,7 +139,7 @@ export default function ProfilePhotoProcessor({
           </label>
         </div>
 
-        <label className="mt-3 inline-block cursor-pointer text-sm font-semibold hover:underline">
+        <label className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold hover:underline focus-within:underline">
           <input
             type="file"
             accept="image/*"
@@ -185,7 +179,7 @@ export default function ProfilePhotoProcessor({
                 </button>
               )}
               <div className="min-w-0 flex-1">
-                <h2 className={`${display.className} text-xl font-bold`}>
+                <h2 className="text-xl font-semibold">
                   Crop profile photo
                 </h2>
                 <p className="mt-1 text-sm text-[#12304a]/65">
@@ -238,7 +232,7 @@ export default function ProfilePhotoProcessor({
                   <button
                     type="button"
                     onClick={closeCrop}
-                    className="h-[52px] rounded-full border border-[#dbe0e5] font-semibold text-[#12304a]"
+                    className="secondary-action"
                   >
                     Cancel
                   </button>
@@ -247,7 +241,7 @@ export default function ProfilePhotoProcessor({
                   type="button"
                   disabled={!croppedArea || processing}
                   onClick={applyCrop}
-                  className="h-[52px] rounded-full bg-[#12304a] font-semibold text-white disabled:opacity-60"
+                  className="primary-action"
                 >
                   {processing ? "Processing…" : "Use photo"}
                 </button>
