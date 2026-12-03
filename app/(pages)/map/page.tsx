@@ -1,5 +1,6 @@
-"use client";
+﻿"use client";
 
+import Link from "next/link";
 import { useContext, useState } from "react";
 import { LocationPicker } from "@/app/components/maps/location.picker";
 import { LocationContext } from "@/app/context/location/location.context";
@@ -20,20 +21,27 @@ export default function MapObjectSelector() {
   }
 
   return (
-    <main className="h-dvh">
+    <main className="app-shell">
+      <header className="app-bar app-bar-centered">
+        <Link href="/" className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold">
+          <span aria-hidden="true" className="text-xl">‹</span> Locations
+        </Link>
+        <h1 className="font-semibold">Add location</h1>
+      </header>
       {saved ? (
-        <div className="flex h-full items-center justify-center bg-white px-6 text-center">
-          <div>
+        <div className="screen-content grid place-items-center text-center">
+          <div className="surface w-full max-w-sm p-6">
             <p className="text-lg font-semibold text-[#12304a]">
               Location saved
             </p>
             <button
               type="button"
               onClick={() => setSaved(false)}
-              className="mt-4 h-12 rounded-full bg-[#12304a] px-6 font-semibold text-white"
+              className="primary-action mt-4 w-full"
             >
               Add another
             </button>
+            <Link href="/" className="secondary-action mt-2 w-full">View saved locations</Link>
           </div>
         </div>
       ) : (
