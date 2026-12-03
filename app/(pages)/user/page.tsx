@@ -1,19 +1,12 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import ProfilePhotoProcessor from "../../components/photo-processor/profile-photo.processor";
 import {
   UserDataSet,
   type UserInitInfo,
 } from "../../context/user/user.dataset";
-
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-});
-const body = Instrument_Sans({ subsets: ["latin"] });
 
 const GENDERS: { value: UserInitInfo["gender"]; label: string }[] = [
   { value: "male", label: "Male" },
@@ -25,7 +18,7 @@ const inputCls =
   "placeholder:text-[#12304a]/40 " +
   "focus-visible:border-[#12304a] focus-visible:bg-white focus-visible:outline-none " +
   "aria-[invalid=true]:border-[#b3261e]";
-const errCls = "min-h-4 text-[13px] text-[#b3261e]";
+const errCls = "empty:hidden text-[13px] text-[#b3261e]";
 
 type Errors = {
   photo?: string;
@@ -77,22 +70,24 @@ export default function UserInitPage() {
   }
 
   return (
-    <main
-      className={`${body.className} min-h-[100dvh] bg-[#f6f7f9] text-[#12304a] md:flex md:items-center md:justify-center md:p-6`}
-    >
-      {/* Full-bleed on mobile, a centred app column on desktop */}
-      <div className="mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col overflow-clip bg-white md:min-h-[min(820px,calc(100dvh-3rem))] md:rounded-[2rem] md:border md:border-[#12304a]/10 md:shadow-[0_20px_60px_-30px_rgba(18,48,74,0.35)]">
+    <main className="app-shell profile-shell">
+      <div className="flex flex-1 flex-col">
         <form
           onSubmit={handleSubmit}
           noValidate
           className="flex flex-1 flex-col"
         >
-          {/* One centred block: avatar, headline and fields share the same width */}
           <div
             data-reveal
-            className="flex flex-1 flex-col justify-center px-6 pb-4 pt-[max(1.5rem,env(safe-area-inset-top))]"
+            className="screen-content flex flex-col"
           >
             <div className="mx-auto w-full max-w-[24rem]">
+              <div className="mb-7">
+                <h1 className="screen-title">Create your profile</h1>
+                <p className="mt-2 text-[15px] text-slate-600">
+                  Add your details to start saving locations.
+                </p>
+              </div>
               <ProfilePhotoProcessor
                 value={imageURI}
                 mode="setup"
@@ -112,20 +107,7 @@ export default function UserInitPage() {
                 )}
               </div>
 
-              {/* headline */}
-              <div className="mt-5 text-center">
-                <h1
-                  className={`${display.className} text-[clamp(1.6rem,3.6dvh,1.9rem)] font-bold leading-[1.1] tracking-[-0.02em] [text-wrap:balance]`}
-                >
-                  Add your favourite sports, tour routes and location radiuses.
-                </h1>
-                <p className="mx-auto mt-3 max-w-[20rem] text-base leading-normal text-[#12304a]/65 [text-wrap:balance]">
-                  Start with your details. You’ll set up your map next.
-                </p>
-              </div>
-
-              {/* fields */}
-              <div className="mt-6 grid gap-1">
+              <div className="mt-7 grid gap-5">
                 <div className="grid gap-1.5">
                   <label htmlFor="fullName" className="text-sm font-semibold">
                     First and last name
@@ -185,7 +167,7 @@ export default function UserInitPage() {
                           onChange={() => setGender(value)}
                           className="peer sr-only"
                         />
-                        <span className="flex h-[52px] cursor-pointer items-center justify-center rounded-xl border border-[#dbe0e5] bg-[#f6f7f9] text-base font-semibold text-[#12304a]/70 peer-checked:border-[#12304a] peer-checked:bg-[#12304a] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#12304a]">
+                        <span className="flex h-[52px] cursor-pointer items-center justify-center rounded-xl border border-[#dbe0e5] bg-[#f6f7f9] text-base font-semibold text-[#12304a]/70 peer-checked:border-[#12304a] peer-checked:bg-[#eaf0f6] peer-checked:text-[#12304a] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#12304a]">
                           {label}
                         </span>
                       </label>
@@ -199,10 +181,9 @@ export default function UserInitPage() {
             </div>
           </div>
 
-          {/* action bar pinned to the bottom, same width as the fields */}
           <div
             data-reveal
-            className="sticky bottom-0 bg-white px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3"
+            className="action-bar"
           >
             <div className="mx-auto w-full max-w-[24rem]">
               {errors.form && (
@@ -216,7 +197,7 @@ export default function UserInitPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="block h-[52px] w-full cursor-pointer rounded-full bg-[#12304a] text-base font-semibold text-white enabled:hover:bg-[#1d4a70] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#12304a] disabled:cursor-progress disabled:opacity-70"
+                className="primary-action w-full"
               >
                 {submitting ? "Creating profile…" : "Create my profile"}
               </button>
