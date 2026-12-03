@@ -1,113 +1,118 @@
-"use client";
+﻿"use client";
 
-import { useContext } from "react";
+import Link from "next/link";
+import { useContext, useState } from "react";
 import { UserContext } from "./context/user/user.context";
 import { LocationContext } from "./context/location/location.context";
+import type { LocationItem } from "./context/location/location.dataset";
+
+function locationDetails(location: LocationItem) {
+  if (location.type === "route") {
+    const { points, distanceMeters, durationSeconds } = location.technicalDetails;
+    return [
+      `${points.length} points`,
+      distanceMeters != null && `${(distanceMeters / 1000).toFixed(1)} km`,
+      durationSeconds != null && `${Math.round(durationSeconds / 60)} min`,
+    ].filter(Boolean).join(" · ");
+  }
+
+  const { latitude, longitude } = location.technicalDetails;
+  const coordinates = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+  if (location.type === "radius") {
+    return `${coordinates} · ${location.technicalDetails.radiusMeters.toLocaleString()} m radius`;
+  }
+  const { accuracyMeters } = location.technicalDetails;
+  return accuracyMeters == null
+    ? coordinates
+    : `${coordinates} · ${Math.round(accuracyMeters)} m accuracy`;
+}
+
+function LocationIcon({ type = "pin" }: { type?: LocationItem["type"] }) {
+  return (
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+      {type === "pin" && <><path d="M19 10c0 5-7 10.5-7 10.5S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.25" /></>}
+      {type === "radius" && <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" /><path d="m13.5 10.5 4-4" /></>}
+      {type === "route" && <><circle cx="6" cy="17" r="2" /><circle cx="18" cy="7" r="2" /><path d="M8 17h7a2.5 2.5 0 0 0 0-5h-6a2.5 2.5 0 0 1 0-5h7" /></>}
+    </svg>
+  );
+}
 
 export default function Home() {
   const { getName, getEmail, getImageURI } = useContext(UserContext);
+  const { getLocations } = useContext(LocationContext);
+  const [query, setQuery] = useState("");
   const name = getName() || "Your profile";
-  const email = getEmail() || "";
+  const email = getEmail();
   const imageURI = getImageURI();
-  const locationContext = useContext(LocationContext);
-  const locations = locationContext.getLocations();
+  const locations = getLocations();
+  const term = query.trim().toLowerCase();
+  const matches = locations.filter(({ name, description, type }) =>
+    [name, description, type].some((value) => value?.toLowerCase().includes(term)),
+  );
+
   return (
-    <>
-      <header className="m-2.5 border-2 border-neutral-500 p-2 bg-white">
-        <input className="" placeholder="Enter Destination here" />
+    <div className="app-shell">
+      <header className="app-bar">
+        <span className="flex items-center gap-2.5 font-semibold">
+          <span className="grid size-8 place-items-center rounded-[9px] bg-[#12304a] text-white"><LocationIcon /></span>
+          Spot
+        </span>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="hidden min-w-0 text-right sm:block">
+            <span className="block truncate text-sm font-semibold">{name}</span>
+            {email && <span className="block truncate text-xs text-slate-600">{email}</span>}
+          </span>
+          <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e8eef4] text-sm font-semibold" title={email ? `${name} · ${email}` : name}>
+            {imageURI ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageURI} alt={name} className="size-full object-cover" />
+            ) : name.split(" ").slice(0, 2).map((part) => part[0]).join("")}
+          </span>
+        </div>
       </header>
-      <main className="flex-1 overflow-y-auto bg-[#f6f7f9] relative">
-        <section className="p-4 bg-white">
-          {/* Profile picture name and email under name */}
-          <div className="flex items-center gap-x-4">
-            <div className="relative h-16 w-16 overflow-hidden rounded-full bg-neutral-100">
-              {imageURI && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={imageURI}
-                  alt="Profile picture"
-                  className="h-full w-full object-cover"
-                />
-              )}
-            </div>
-            <div className="flex flex-col gap-y-1">
-              <h1 className="text-lg font-semibold">{name}</h1>
-              {email && (
-                <p className="text-xs w-fit bg-gray-300 p-2.5 py-0.5 rounded-md text-black">
-                  {email}
-                </p>
-              )}
-            </div>
+
+      <main className="screen-content">
+        <h1 className="screen-title">Locations</h1>
+        <p className="mt-1 text-[15px] text-slate-600">Your saved pins, routes and areas.</p>
+
+        <label className="search-field mt-6">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4 4" /></svg>
+          <span className="sr-only">Search saved locations</span>
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search saved locations" className="min-w-0 flex-1 outline-none" />
+        </label>
+
+        <section className="mt-8" aria-labelledby="saved-locations">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 id="saved-locations" className="text-lg font-semibold">Saved locations</h2>
+            <span aria-live="polite" className="text-sm tabular-nums text-slate-600">{term ? `${matches.length} of ` : ""}{locations.length}</span>
           </div>
-        </section>
-        <section className="p-4">
-          <h2 className="text-lg font-semibold">Your Locations</h2>
-
-          {locations.length === 0 ? (
-            <div className="mt-2 text-sm text-gray-500">
-              <p>No locations added yet.</p>
-              <button className="rounded-md bg-neutral-700 px-4 py-2 text-white hover:bg-blue-600">
-                + Add Location
-              </button>
-            </div>
-          ) : (
-            <ul className="mt-2 divide-y divide-gray-200">
-              {locations.map((location) => (
-                <li key={location.name} className="py-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-semibold">{location.name}</h3>
-                      {location.description && (
-                        <p className="mt-1 text-sm text-gray-600">
-                          {location.description}
-                        </p>
-                      )}
-                    </div>
-                    <span className="rounded-md bg-gray-200 px-2 py-0.5 text-xs capitalize">
-                      {location.type}
-                    </span>
+          {matches.length ? (
+            <ul className="surface divide-y divide-[#e3e8ed]">
+              {matches.map((location) => (
+                <li key={location.name} className="flex items-start gap-3 px-4 py-4">
+                  <span className="location-icon"><LocationIcon type={location.type} /></span>
+                  <div className="min-w-0 flex-1 wrap-break-word">
+                    <h3 className="font-semibold">{location.name}</h3>
+                    {location.description && <p className="mt-1 text-sm text-slate-700">{location.description}</p>}
+                    <p className="mt-1 text-xs text-slate-600">{locationDetails(location)}</p>
                   </div>
-
-                  {location.type === "pin" && (
-                    <p className="mt-2 text-xs text-gray-500">
-                      {location.technicalDetails.latitude.toFixed(5)},{" "}
-                      {location.technicalDetails.longitude.toFixed(5)}
-                      {location.technicalDetails.accuracyMeters != null &&
-                        ` · ${Math.round(location.technicalDetails.accuracyMeters)} m accuracy`}
-                    </p>
-                  )}
-
-                  {location.type === "radius" && (
-                    <p className="mt-2 text-xs text-gray-500">
-                      {location.technicalDetails.latitude.toFixed(5)},{" "}
-                      {location.technicalDetails.longitude.toFixed(5)} ·{" "}
-                      {location.technicalDetails.radiusMeters.toLocaleString()}{" "}
-                      m radius
-                    </p>
-                  )}
-
-                  {location.type === "route" && (
-                    <p className="mt-2 text-xs text-gray-500">
-                      {location.technicalDetails.points.length} points
-                      {location.technicalDetails.distanceMeters != null &&
-                        ` · ${(location.technicalDetails.distanceMeters / 1000).toFixed(1)} km`}
-                      {location.technicalDetails.durationSeconds != null &&
-                        ` · ${Math.round(location.technicalDetails.durationSeconds / 60)} min`}
-                    </p>
-                  )}
+                  <span className="pt-1 text-xs capitalize text-slate-600">{location.type === "radius" ? "Area" : location.type}</span>
                 </li>
               ))}
             </ul>
+          ) : (
+            <div className="surface flex flex-col items-center px-5 py-10 text-center">
+              <span className="location-icon mb-4 size-12"><LocationIcon /></span>
+              <h3 className="font-semibold">{term ? "No matching locations" : "No saved locations yet"}</h3>
+              <p className="mt-1 max-w-xs text-sm text-slate-600">{term ? "Try a different search." : "Open the map to drop a pin, draw a route or set a radius."}</p>
+            </div>
           )}
         </section>
-        {locations.length > 0 && (
-          <section className="p-4 absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200">
-            <button className="rounded-md bg-neutral-700 px-4 py-2 text-white hover:bg-blue-600">
-              + Add Location
-            </button>
-          </section>
-        )}
       </main>
-    </>
+
+      <footer className="action-bar">
+        <Link href="/map" className="primary-action w-full sm:w-auto"><span aria-hidden="true" className="text-xl font-normal leading-none">+</span> Add location</Link>
+      </footer>
+    </div>
   );
 }
