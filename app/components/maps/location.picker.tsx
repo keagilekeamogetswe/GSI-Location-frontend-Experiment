@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import {
@@ -78,7 +78,7 @@ export function LocationPicker({ onSave }: LocationPickerProps) {
 
   if (!apiKey) {
     return (
-      <div className="flex h-full items-center justify-center bg-white px-6 text-center">
+      <div className="screen-content grid place-items-center text-center">
         <p className="max-w-sm text-sm text-[#12304a]">
           Add <code>NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> to use the map
           picker.
@@ -89,8 +89,9 @@ export function LocationPicker({ onSave }: LocationPickerProps) {
 
   return (
     <APIProvider apiKey={apiKey}>
-      <div className="relative h-dvh w-full overflow-hidden bg-[#e9edf1]">
+      <div className="relative grid flex-1 grid-rows-[minmax(18rem,1fr)_auto_auto] bg-[#e9edf1]">
         <Map
+          className="min-h-72"
           defaultCenter={{ lat: -26.2041, lng: 28.0473 }}
           defaultZoom={12}
           gestureHandling="greedy"
@@ -134,29 +135,34 @@ export function LocationPicker({ onSave }: LocationPickerProps) {
           )}
         </Map>
 
-        <div className="absolute left-3 right-3 top-3 rounded-2xl bg-white p-3 shadow-lg">
-          <div className="grid grid-cols-2 gap-2">
+        <div className="border-t border-[#dbe2e9] bg-white px-4 pt-4 sm:px-6">
+          <p role="status" className="mb-3 text-sm text-slate-600">
+            {locationType === "route" ? `${points.length} points selected` : locationType === "pin" ? "Tap the pin to set a radius, or tap the map to start a route." : "Tap the map to place a pin."}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
+              aria-label="Location name"
               placeholder="Location name"
-              className="h-11 min-w-0 rounded-xl border border-[#dbe0e5] px-3 text-sm"
+              className="h-12 min-w-0 rounded-xl border border-[#dbe2e9] bg-[#f4f6f8] px-3 text-base"
             />
             <input
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="Description"
-              className="h-11 min-w-0 rounded-xl border border-[#dbe0e5] px-3 text-sm"
+              aria-label="Description (optional)"
+              placeholder="Description (optional)"
+              className="h-12 min-w-0 rounded-xl border border-[#dbe2e9] bg-[#f4f6f8] px-3 text-base"
             />
           </div>
         </div>
 
-        <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 right-3 flex gap-2 rounded-2xl bg-white p-3 shadow-lg">
+        <div className="flex gap-2 bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
           <button
             type="button"
             onClick={() => setPoints((current) => current.slice(0, -1))}
             disabled={points.length === 0}
-            className="h-12 flex-1 rounded-full border border-[#dbe0e5] font-semibold disabled:opacity-40"
+            className="secondary-action flex-1"
           >
             Undo
           </button>
@@ -164,7 +170,7 @@ export function LocationPicker({ onSave }: LocationPickerProps) {
             <button
               type="button"
               onClick={savePin}
-              className="h-12 flex-1 rounded-full bg-[#12304a] font-semibold text-white"
+              className="primary-action flex-1"
             >
               Save pin
             </button>
@@ -173,7 +179,7 @@ export function LocationPicker({ onSave }: LocationPickerProps) {
             <button
               type="button"
               onClick={saveRoute}
-              className="h-12 flex-1 rounded-full bg-[#12304a] font-semibold text-white"
+              className="primary-action flex-1"
             >
               Save route
             </button>
@@ -218,14 +224,14 @@ export function LocationPicker({ onSave }: LocationPickerProps) {
                 <button
                   type="button"
                   onClick={() => setRadiusPoint(null)}
-                  className="h-12 rounded-full border border-[#dbe0e5] font-semibold"
+                  className="secondary-action"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={applyRadius}
-                  className="h-12 rounded-full bg-[#12304a] font-semibold text-white"
+                  className="primary-action"
                 >
                   Save radius
                 </button>
