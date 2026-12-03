@@ -1,0 +1,154 @@
+﻿@import "tailwindcss";
+
+:root {
+  --ink: #12304a;
+  --canvas: #f4f6f8;
+  --line: #dbe2e9;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid #326ba4;
+  outline-offset: 3px;
+}
+
+.app-shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 64rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+}
+
+.app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 64px;
+  padding: max(.75rem, env(safe-area-inset-top)) clamp(1rem, 5vw, 2rem) .75rem;
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+
+.app-bar-centered {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: .5rem;
+}
+
+.profile-shell {
+  max-width: 36rem;
+  background: white;
+}
+
+.screen-content {
+  flex: 1;
+  padding: 2rem clamp(1rem, 5vw, 2rem);
+}
+
+.profile-shell .screen-content {
+  padding-top: max(2rem, env(safe-area-inset-top));
+}
+
+.screen-title {
+  font-size: clamp(2rem, 5vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  font-weight: 700;
+}
+
+.surface {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 48px;
+  padding-inline: .875rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: #45586c;
+}
+
+.search-field:focus-within {
+  border-color: #326ba4;
+  box-shadow: 0 0 0 1px #326ba4;
+}
+
+.location-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #eaf0f6;
+  color: #234e75;
+}
+
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: .75rem clamp(1rem, 5vw, 2rem) max(.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: white;
+}
+
+.primary-action,
+.secondary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: .625rem 1rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.primary-action {
+  background: var(--ink);
+  color: white;
+}
+
+.primary-action:enabled,
+a.primary-action,
+.secondary-action:enabled {
+  cursor: pointer;
+}
+
+.primary-action:enabled:hover,
+a.primary-action:hover {
+  background: #214768;
+}
+
+.secondary-action {
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.primary-action:disabled,
+.secondary-action:disabled {
+  opacity: .5;
+}
+
+@media (min-width: 64rem) {
+  .app-shell {
+    border-inline: 1px solid var(--line);
+  }
+}
